@@ -15,9 +15,10 @@ to files under `backend/`.
 with rules. With Gemini the last complete run passed 29 of 30, the failure being a memory
 error on the test machine; the rerun was cut short by the daily quota. 
 
-**Deployment state:** commit `a20aca8` is deployed: CI and Render reported success, and the
-live site serves the matching build. The two-account live check, run by the project owner, passed on this version on
-2026-11-28.
+**Deployment state:** commit `5de24ae` is deployed: CI reported success, the live site serves
+the matching build, and cache headers are as intended. The live check of the order flow in
+English and Arabic, run by the project owner, passed on this version on 2026-11-29. The
+two-account memory and isolation check last passed on `a20aca8` on 2026-11-28.
 
 ## Part 1: baseline
 
@@ -101,7 +102,7 @@ live site serves the matching build. The two-account live check, run by the proj
 | Arabic order sheet | browser at 360 px, right-to-left | Partially verified: emulated |
 | One clarifying question when nothing is known | `tests/test_api.py` | Verified (rules); not tried with Gemini |
 | Unexpected server errors show no internals | `tests/test_api.py` | Verified |
-| Not on the live site | — | Not verified: not deployed yet |
+| Order flow on the live site | project owner's check on `5de24ae`, English and Arabic | Verified |
 
 ## Interface quality
 
