@@ -38,6 +38,10 @@ once, or start a new conversation to drop it.
 | `Compare Butter Chicken and Chicken Vindaloo` | "For you" row: butter chicken contains tree nuts |
 | `Do you have sushi?` | It says sushi is not on the menu instead of inventing it |
 
+Optional, 30 s: press **Add** on two suggested dishes, then **Review**. Change a quantity,
+point to the total and the line saying nothing is sent to a restaurant, and confirm. Only if
+time allows; take it from the challenge section.
+
 ## 3:10 Returning in a separate conversation (1 min)
 
 Sign out, sign in again as Diner A, press **New conversation**.

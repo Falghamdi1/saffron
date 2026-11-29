@@ -5,7 +5,8 @@ import subprocess
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.api import router
@@ -65,6 +66,14 @@ def create_app(
     app.state.provider = provider
     app.state.verifier = TokenVerifier(settings)
     app.state.rate_limiter = RateLimiter(settings.chat_rate_limit_per_minute)
+
+    @app.exception_handler(Exception)
+    async def unexpected(request: Request, error: Exception) -> JSONResponse:
+        # Details go to the log only; the customer gets a plain message with no internals.
+        logger.exception("Unhandled error on %s %s", request.method, request.url.path)
+        return JSONResponse(
+            {"detail": "Something went wrong on our side. Please try again."}, status_code=500
+        )
 
     @app.middleware("http")
     async def security_headers(request, call_next):

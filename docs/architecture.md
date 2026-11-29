@@ -35,6 +35,7 @@ flowchart LR
 | One chat turn and reply text | `backend/app/chat/` |
 | Shared food and allergen words | `backend/app/vocabulary.py` |
 | Screens: chat, menu, preferences, comparison | `frontend/src/components/` |
+| Demonstration order (browser tab only; re-checked against `/api/menu` on review) | `frontend/src/order.ts`, `OrderDialog.tsx` |
 
 The browser holds no business rules. It signs in, calls the API and renders what it
 returns.

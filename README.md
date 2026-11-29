@@ -34,6 +34,14 @@ Rules the policy enforces:
 - Statements about other people are not saved. Their allergies apply to that conversation.
 - Corrections supersede the old record. History is append-only at the database level.
 
+## Ordering (demonstration only)
+
+Dishes from a suggestion or the menu can be added to an order. **Review** shows quantities
+and the total, reads prices, availability and the diner's requirements again from the server,
+and asks the diner to acknowledge any dish that conflicts with them before confirming. The
+confirmation shows a reference and says plainly that nothing is sent to a restaurant and no
+payment is taken. The order is held in the browser tab only.
+
 ## Languages
 
 English is the default. Arabic, including common Gulf wording, is also supported: a switch
@@ -104,6 +112,8 @@ proxied.
 | "Compare butter chicken and chicken vindaloo" | Side-by-side table with conflicts marked |
 | "Do you have sushi?" | Says it is not on the menu |
 | "عندي حساسية من السمسم. وش تنصحني؟" | Arabic reply; no sesame dishes; the same record shows in English |
+| New account: "What do you recommend?" | Suggestions, then one question about allergies or budget, asked once per conversation |
+| **Add** two dishes, then **Review** | Quantities and total; a dish that conflicts with your record needs acknowledging |
 
 **My preferences** shows every record, its source sentence and its history.
 
@@ -132,6 +142,8 @@ and is not complete.
   out.
 - Whom a sentence is about is decided by wording patterns.
 - Allergen data is fictional and cannot rule out cross-contact.
+- The order is a demonstration held in the tab: it is not stored, sent or paid for, and the
+  chat cannot add to it.
 - No frontend tests, load testing or Content-Security-Policy.
 
 The full list is in [limitations](docs/limitations.md).

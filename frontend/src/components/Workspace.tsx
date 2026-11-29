@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Api } from "../api";
-import { dishText } from "../format";
+import { dishText, price } from "../format";
 import { useLanguage } from "../i18n";
+import { useOrder } from "../order";
 import type { Memory, MemoryAction, MenuItem } from "../types";
 import ChatView from "./ChatView";
 import CompareDialog from "./CompareDialog";
@@ -9,6 +10,7 @@ import { ErrorBanner, Loading } from "./Feedback";
 import Icon, { type IconName } from "./Icons";
 import MemoryView from "./MemoryView";
 import MenuView from "./MenuView";
+import OrderDialog from "./OrderDialog";
 
 // Each section has its own address, so the back button and bookmarks work.
 const SECTIONS = [
@@ -45,8 +47,10 @@ function useVisibleHeight() {
 export interface DishActions {
   compared: MenuItem[];
   favourites: Set<string>;
+  ordered: Map<string, number>;
   toggleCompare: (item: MenuItem) => void;
   addFavourite: (item: MenuItem) => void;
+  addToOrder: (item: MenuItem) => void;
 }
 
 export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () => void }) {
@@ -57,6 +61,8 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
   const [compared, setCompared] = useState<MenuItem[]>([]);
   const [comparing, setComparing] = useState(false);
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+  const order = useOrder();
+  const [reviewing, setReviewing] = useState(false);
   useVisibleHeight();
 
   useEffect(() => {
@@ -84,11 +90,14 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
 
   const signOut = () => {
     window.history.replaceState(null, "", window.location.pathname);
+    order.clear();
     onSignOut();
   };
 
   const dishActions: DishActions = {
     compared,
+    ordered: new Map(order.lines.map((line) => [line.item.id, line.quantity])),
+    addToOrder: order.add,
     favourites: new Set(
       memory?.preferences.filter((p) => p.category === "favorite_dish").map((p) => p.value),
     ),
@@ -221,6 +230,22 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
         </div>
       )}
 
+      {order.count > 0 && (
+        <div className="border-ink bg-pine text-paper on-pine flex items-center justify-between gap-3 border-t px-4 py-2 text-sm">
+          <p className="min-w-0 truncate" aria-live="polite">
+            <span className="font-semibold">{t.yourOrder}</span> · {order.count}{" "}
+            {order.count === 1 ? t.itemsOne : t.itemsMany} ·{" "}
+            <span className="tabular-nums">{price(order.total, lang)}</span>
+          </p>
+          <button
+            className="btn bg-saffron text-ink hover:bg-saffron/90 shrink-0"
+            onClick={() => setReviewing(true)}
+          >
+            {t.reviewOrder}
+          </button>
+        </div>
+      )}
+
       {/* Hidden while typing (data-typing, see index.css), so the keyboard has the room. */}
       <nav
         className="tab-bar border-line bg-card grid grid-cols-3 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
@@ -238,6 +263,7 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
       {comparing && (
         <CompareDialog api={api} items={compared} onClose={() => setComparing(false)} />
       )}
+      {reviewing && <OrderDialog api={api} order={order} onClose={() => setReviewing(false)} />}
     </div>
   );
 }

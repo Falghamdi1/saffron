@@ -40,6 +40,7 @@ export default function DishEntry({ item, actions, reasons = [], cautions = [], 
   const panel = useId();
   const text = dishText(item, lang);
   const compared = actions.compared.some((c) => c.id === item.id);
+  const ordered = actions.ordered.get(item.id) ?? 0;
   const favourite = actions.favourites.has(item.id);
   const diets = item.diets.filter((diet) => DIET_LABELS.includes(diet));
   const allergens = item.allergen_info_complete
@@ -90,6 +91,15 @@ export default function DishEntry({ item, actions, reasons = [], cautions = [], 
             <span className="text-ink font-semibold">{t.ingredients}:</span>{" "}
             {text.ingredients.join(lang === "ar" ? "، " : ", ")}
           </p>
+          <button
+            className="btn-text"
+            disabled={favourite}
+            onClick={() => actions.addFavourite(item)}
+          >
+            <Icon name="star" filled={favourite} />
+            {favourite ? t.favourite : t.saveFavourite}
+            <span className="sr-only">: {text.name}</span>
+          </button>
           {moreReasons.length > 0 && (
             <ul dir="auto" className="text-herb space-y-0.5 text-[13px]" aria-label={t.why}>
               {moreReasons.map((reason) => (
@@ -103,7 +113,16 @@ export default function DishEntry({ item, actions, reasons = [], cautions = [], 
         </div>
       )}
 
-      <footer className="mt-auto flex flex-wrap gap-x-4">
+      <footer className="mt-auto flex flex-wrap items-center gap-x-4">
+        <button
+          className="btn btn-primary min-h-11 px-3 md:min-h-9"
+          disabled={!item.available}
+          onClick={() => actions.addToOrder(item)}
+        >
+          <Icon name={ordered ? "check" : "plus"} />
+          {!item.available ? t.unavailable : ordered ? `${t.addedToOrder} · ${ordered}` : t.addToOrder}
+          <span className="sr-only">: {text.name}</span>
+        </button>
         <label className="btn-text cursor-pointer">
           <input
             type="checkbox"
@@ -114,11 +133,6 @@ export default function DishEntry({ item, actions, reasons = [], cautions = [], 
           {t.compare}
           <span className="sr-only"> {text.name}</span>
         </label>
-        <button className="btn-text" disabled={favourite} onClick={() => actions.addFavourite(item)}>
-          <Icon name="star" filled={favourite} />
-          {favourite ? t.favourite : t.save}
-          <span className="sr-only">: {text.name}</span>
-        </button>
         <button
           className="btn-text ms-auto"
           aria-expanded={open}

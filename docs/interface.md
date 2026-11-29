@@ -48,6 +48,21 @@ Below 768 px the layout changes rather than shrinks:
 
 No dish photography: the dishes are fictional, and stock photos would misrepresent them.
 
+## Order
+
+- Each dish has one filled **Add** button; it changes to "Added · n" and is disabled when the
+  dish is unavailable. **Save as favourite** moved into Details to keep one primary action.
+- Once something is added, a pine bar above the tab bar (at the foot of the view on desktop)
+  shows the count and total with **Review**.
+- Review opens as a bottom sheet on phones and a centred dialog from 768 px. Quantity
+  buttons are 44 px. A dish that conflicts with the diner's record shows the reason in
+  `alert`, and **Confirm** stays disabled until the diner ticks an acknowledgement; an
+  unavailable dish must be removed first.
+- The confirmation states that it is a demonstration in both the review and the result.
+
+Desktop was compared with the previous build at 1440 and 1920 px: header, navigation, side
+panels, headings and the composer are at the same positions; only the dish footer changed.
+
 ## Rules
 
 - One primary button in a view. Others are outlined or plain text actions.

@@ -81,6 +81,16 @@ def handle_message(
             connection, user_id, message, understanding, request,
             state.get("shown", []), notes, earlier_limit,
         )
+        # A first-time customer gets one natural question, once per conversation, and
+        # never once anything about them or this table is known.
+        asked = state.get("asked", False)
+        knows_nothing = not (
+            memory_repository.live_preferences(connection, user_id)
+            or request.allergies or request.diets or request.max_price or request.avoid
+        )
+        if turn.recommendations and knows_nothing and not asked:
+            turn.text = f"{turn.text} {say(lang, 'clarify')}"
+            asked = True
 
         payload = {
             "recommendations": [r.model_dump() for r in turn.recommendations],
@@ -97,6 +107,7 @@ def handle_message(
         repository.save_context(connection, user_id, conversation_id, Jsonb({
             "request": request.model_dump(exclude_defaults=True),
             "shown": turn.shown or state.get("shown", []),
+            "asked": asked,
         }))
 
     return {

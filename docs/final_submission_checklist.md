@@ -91,11 +91,23 @@ live site serves the matching build. The two-account live check, run by the proj
 | Same prices, allergens and diets in both | one menu record holds both; test | Verified |
 | One memory across languages | cross-language tests with rules; browser | Partially verified: one case tried with Gemini |
 
+## Ordering and clarification (final improvement brief)
+
+| Requirement | Verification | Status |
+| --- | --- | --- |
+| Add, review, change quantity, remove, confirm | browser at 360 px and 1440 px: add, quantity, remove, acknowledgement, confirm, double-click guard | Partially verified: local mode, emulated widths, no frontend tests |
+| Never implies an order reaches a restaurant | demonstration note in review and confirmation, both languages | Verified |
+| Conflicting dishes need acknowledgement | browser | Partially verified: local mode |
+| Arabic order sheet | browser at 360 px, right-to-left | Partially verified: emulated |
+| One clarifying question when nothing is known | `tests/test_api.py` | Verified (rules); not tried with Gemini |
+| Unexpected server errors show no internals | `tests/test_api.py` | Verified |
+| Not on the live site | — | Not verified: not deployed yet |
+
 ## Interface quality
 
 | Check | Method | Status |
 | --- | --- | --- |
-| Phone, tablet and desktop widths | 320, 360, 390 and 430 px in both languages: no sideways scroll, all controls at least 44 px, 16 px inputs; screenshots; desktop at 1280 px | Partially verified: emulated, no real device |
+| Phone, tablet and desktop widths | 320, 360, 390 and 430 px in both languages: no sideways scroll, all controls at least 44 px, 16 px inputs; screenshots; desktop at 1280 px; after the order flow, 360, 390, 768, 1440 and 1920 px in both languages, and desktop compared with the previous build | Partially verified: emulated, no real device |
 | Keyboard use, focus, back button | tried in the browser | Partially verified: no screen reader |
 | On-screen keyboard on phones | viewport shrunk to simulate it; composer stayed in view | Partially verified: not on a real device |
 | Text and control contrast (WCAG AA) | computed from the colour tokens | Verified |

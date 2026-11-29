@@ -372,3 +372,28 @@ def test_pages_are_revalidated_and_built_assets_are_cached(client):
     page = client.get("/")
     if page.status_code == 200:  # only when the frontend has been built
         assert page.headers["cache-control"] == "no-cache"
+
+
+def test_a_first_time_customer_is_asked_once_what_to_avoid(diner):
+    first = diner.say("recommend a main")
+    assert picks(first) and "anything you can't eat" in first["content"]
+    second = diner.say("recommend a dessert")
+    assert "anything you can't eat" not in second["content"]
+
+
+def test_a_known_customer_is_not_asked_again(diner):
+    diner.say("I'm allergic to sesame")
+    diner.new_conversation()
+    assert "anything you can't eat" not in diner.say("recommend a main")["content"]
+    diner.new_conversation()
+    assert "anything you can't eat" not in diner.say("recommend a main under 50 SAR")["content"]
+
+
+def test_an_unexpected_failure_shows_no_internals(settings):
+    with TestClient(create_app(settings), raise_server_exceptions=False) as client:
+        diner = Diner(client)
+        client.app.state.database.close()  # the database becomes unreachable
+        response = client.get("/api/memory", headers=diner.headers)
+    assert response.status_code == 500
+    assert response.json() == {"detail": "Something went wrong on our side. Please try again."}
+    assert "psycopg" not in response.text and "Traceback" not in response.text

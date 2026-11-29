@@ -58,6 +58,8 @@ _EN = {
             "You can also ask me to compare two dishes.",
     "welcome": "Welcome to Saffron.",
     "offer": "Would you like some suggestions?",
+    "clarify": "Is there anything you can't eat, or a budget I should keep to? I'll "
+               "remember it for next time.",
     "which_dishes": "Which two dishes would you like me to compare?",
     "unknown_dish": "“{name}” isn't on our menu, so I can't tell you anything about it.",
     "instead": "These are on the menu instead.",
@@ -135,6 +137,7 @@ _AR = {
     "help": "أخبرني بما تشتهيه، أو ما لا يمكنك أكله، أو ميزانيتك. ويمكنني أيضاً مقارنة طبقين.",
     "welcome": "أهلاً بك في زعفران.",
     "offer": "هل تود بعض الاقتراحات؟",
+    "clarify": "هل هناك ما لا يمكنك أكله، أو ميزانية ألتزم بها؟ سأتذكر ذلك للمرة القادمة.",
     "which_dishes": "أي طبقين تريد أن أقارن بينهما؟",
     "unknown_dish": "«{name}» ليس في قائمتنا، لذلك لا أستطيع إخبارك بشيء عنه.",
     "instead": "هذه أطباق موجودة في القائمة.",

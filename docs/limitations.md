@@ -41,6 +41,14 @@ This is a take-home submission, not a production system.
   rest of that chat and can only be lifted by starting a new one. Their diet and tastes are
   not tracked.
 - Reloading reopens the current conversation in that tab; a new tab starts a new one.
+- The order is a demonstration. It lives in the browser tab (session storage), is never
+  stored on the server or sent to a restaurant, and takes no payment. The confirmation
+  reference is made up in the browser. Closing the tab or signing out discards it.
+- Only the buttons add to the order; saying "add the second one" in chat does nothing.
+- Confirming re-reads prices, availability and conflicts from the server, but the check runs
+  in the browser; nothing on the server enforces it, because nothing is submitted.
+- The clarifying question ("anything you can't eat, or a budget?") is asked at most once per
+  conversation, only when nothing about the diner is known. It is a fixed sentence.
 - Phone layouts were checked in an emulated browser only. The on-screen keyboard was
   simulated by shrinking the viewport, not opened on a real device.
 

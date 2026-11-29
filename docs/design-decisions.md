@@ -129,7 +129,7 @@ coverage is mostly Gulf.
 
 | Not built | Reason |
 | --- | --- |
-| Cart, ordering, payment | the brief is about choosing what to order |
+| Server-side orders, payment, sending to a kitchen | the brief is about choosing what to order; a demonstration order in the tab shows the flow without pretending to place one |
 | Point-of-sale integration, menu admin | not the chosen challenge |
 | Streaming replies | replies are short and composed instantly |
 | Search over past chats | structured memory answers the same questions reliably |
