@@ -27,12 +27,34 @@ Choosing Arabic sets `dir="rtl"` on the page; spacing and borders use start and 
 than left and right, arrows mirror, and Arabic text falls through to Noto Naskh Arabic for
 headings and IBM Plex Sans Arabic for body text. Prices use Western digits in both languages.
 
+## Phones
+
+Below 768 px the layout changes rather than shrinks:
+
+- A single 48 px top bar holds the name, the language switch and, in the conversation,
+  buttons for past conversations and a new one. Sections move to a bottom tab bar with
+  icons and labels.
+- Past conversations open as a sheet from the bottom instead of a side panel.
+- The tab bar steps aside while the message box has focus, and the app sizes itself to the
+  visible viewport, so the keyboard does not cover the box (`interactive-widget` for Chrome,
+  `visualViewport` for Safari).
+- The message box grows to about five lines; Enter sends, Shift+Enter adds a line.
+- A dish shows name, price, description, spice, diets, allergens and its main reason.
+  Ingredients and further reasons open with **Details**. Allergens are never folded away.
+- On the preferences page the change history starts folded, with its count shown, and the
+  account controls (language, sign out) sit at the bottom.
+- Only the conversation or menu scrolls; the page itself never does. The menu's course bar
+  stays at the top while scrolling.
+
+No dish photography: the dishes are fictional, and stock photos would misrepresent them.
+
 ## Rules
 
 - One primary button in a view. Others are outlined or plain text actions.
 - Allergen text is larger and darker than other dish details.
 - Colour never carries meaning alone: warnings have an icon and words.
-- Controls are at least 44 px tall on touch screens.
+- Controls are at least 44 px tall on touch screens; form fields use 16 px text so iOS does
+  not zoom.
 - Each section has its own address, so back and bookmarks work.
 - Motion is limited to the loading indicator and respects reduced-motion settings.
 

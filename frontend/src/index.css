@@ -102,6 +102,21 @@ button {
   }
 }
 
+/* While the message box has focus the keyboard needs the room, so the tab bar steps aside. */
+@media (max-width: 47.99rem) {
+  .app-shell[data-typing] .tab-bar {
+    display: none;
+  }
+}
+
+/* Past conversations on phones: a sheet anchored to the bottom edge. */
+.sheet {
+  margin: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 80dvh;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

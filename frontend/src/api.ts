@@ -52,7 +52,8 @@ export function createApi(session: Session, onUnauthorised: () => void) {
       }),
     conversations: () => request<Conversation[]>("/conversations"),
     messages: (id: string) => request<Message[]>(`/conversations/${id}/messages`),
-    menu: () => request<MenuEntry[]>(`/menu?lang=${currentLanguage()}`),
+    // The caller passes its language: the page attribute changes only after render.
+    menu: (lang = currentLanguage()) => request<MenuEntry[]>(`/menu?lang=${lang}`),
     memory: () => request<Memory>("/memory"),
     changeMemory: (id: string, action: MemoryAction) =>
       action === "forget"

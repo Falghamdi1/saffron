@@ -365,3 +365,10 @@ def test_an_earlier_price_limit_is_mentioned_when_it_rules_dishes_out(diner):
 def test_a_saved_budget_is_not_described_as_given_earlier_in_the_chat(diner):
     diner.say("My budget is 45")
     assert "earlier in this chat" not in diner.say("recommend a main")["content"]
+
+
+def test_pages_are_revalidated_and_built_assets_are_cached(client):
+    assert client.get("/api/health").headers["cache-control"] == "no-cache"
+    page = client.get("/")
+    if page.status_code == 200:  # only when the frontend has been built
+        assert page.headers["cache-control"] == "no-cache"

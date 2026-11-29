@@ -95,8 +95,9 @@ live site serves the matching build. The two-account live check, run by the proj
 
 | Check | Method | Status |
 | --- | --- | --- |
-| Phone, tablet and desktop widths | screenshots in an emulated viewport, local mode | Partially verified: no real device |
+| Phone, tablet and desktop widths | 320, 360, 390 and 430 px in both languages: no sideways scroll, all controls at least 44 px, 16 px inputs; screenshots; desktop at 1280 px | Partially verified: emulated, no real device |
 | Keyboard use, focus, back button | tried in the browser | Partially verified: no screen reader |
+| On-screen keyboard on phones | viewport shrunk to simulate it; composer stayed in view | Partially verified: not on a real device |
 | Text and control contrast (WCAG AA) | computed from the colour tokens | Verified |
 | Loading, empty and error states | code review; some seen in the browser | Partially verified |
 

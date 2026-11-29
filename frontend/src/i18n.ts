@@ -28,6 +28,15 @@ export function applyLanguage(lang: Lang) {
 
 const en = {
   switchTo: "العربية",
+  chats: "Conversations",
+  switchShort: "عربي",
+  save: "Save",
+  moreDetail: "Details",
+  lessDetail: "Less",
+  account: "Account",
+  language: "Language",
+  showHistory: "Show the history",
+  hideHistory: "Hide the history",
   tagline: "A table that remembers how you eat.",
   intro:
     "Tell us once about your allergies, tastes and budget. Next time the suggestions already fit, and you can see and correct everything we remember.",
@@ -155,6 +164,15 @@ export type Strings = typeof en;
 
 const ar: Strings = {
   switchTo: "English",
+  chats: "المحادثات",
+  switchShort: "EN",
+  save: "احفظ",
+  moreDetail: "التفاصيل",
+  lessDetail: "أقل",
+  account: "الحساب",
+  language: "اللغة",
+  showHistory: "اعرض السجل",
+  hideHistory: "أخفِ السجل",
   tagline: "مائدة تتذكر كيف تأكل.",
   intro:
     "أخبرنا مرة واحدة بحساسيتك وذوقك وميزانيتك. في المرة القادمة تأتيك اقتراحات تناسبك، ويمكنك رؤية وتصحيح كل ما نتذكره.",

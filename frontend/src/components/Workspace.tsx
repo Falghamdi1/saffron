@@ -6,20 +6,40 @@ import type { Memory, MemoryAction, MenuItem } from "../types";
 import ChatView from "./ChatView";
 import CompareDialog from "./CompareDialog";
 import { ErrorBanner, Loading } from "./Feedback";
+import Icon, { type IconName } from "./Icons";
 import MemoryView from "./MemoryView";
 import MenuView from "./MenuView";
 
 // Each section has its own address, so the back button and bookmarks work.
 const SECTIONS = [
-  { hash: "#order", label: "order" },
-  { hash: "#menu", label: "menu" },
-  { hash: "#preferences", label: "preferences" },
-] as const;
+  { hash: "#order", label: "order", icon: "chat" },
+  { hash: "#menu", label: "menu", icon: "menu" },
+  { hash: "#preferences", label: "preferences", icon: "person" },
+] as const satisfies readonly { hash: string; label: string; icon: IconName }[];
 type Section = (typeof SECTIONS)[number]["hash"];
 const MAX_COMPARE = 3;
 
 function currentSection(): Section {
   return SECTIONS.find((s) => s.hash === window.location.hash)?.hash ?? "#order";
+}
+
+/**
+ * Keeps the app exactly as tall as the visible area. When a phone keyboard opens, iOS
+ * shrinks only the visual viewport, so without this the composer would sit under it.
+ */
+function useVisibleHeight() {
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const fit = () => {
+      if (Math.abs(viewport.scale - 1) > 0.01) return; // leave pinch-zoom alone
+      document.documentElement.style.setProperty("--app-height", `${viewport.height}px`);
+      if (window.scrollY) window.scrollTo(0, 0);
+    };
+    fit();
+    viewport.addEventListener("resize", fit);
+    return () => viewport.removeEventListener("resize", fit);
+  }, []);
 }
 
 export interface DishActions {
@@ -36,6 +56,8 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
   const [error, setError] = useState("");
   const [compared, setCompared] = useState<MenuItem[]>([]);
   const [comparing, setComparing] = useState(false);
+  const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
+  useVisibleHeight();
 
   useEffect(() => {
     const follow = () => setSection(currentSection());
@@ -60,6 +82,11 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
 
   const changeMemory = (id: string, action: MemoryAction) => run(() => api.changeMemory(id, action));
 
+  const signOut = () => {
+    window.history.replaceState(null, "", window.location.pathname);
+    onSignOut();
+  };
+
   const dishActions: DishActions = {
     compared,
     favourites: new Set(
@@ -78,8 +105,20 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
       }),
   };
 
+  const sectionLink = (entry: (typeof SECTIONS)[number], className: string) => (
+    <a
+      key={entry.hash}
+      href={entry.hash}
+      aria-current={section === entry.hash ? "page" : undefined}
+      className={className}
+    >
+      <Icon name={entry.icon} className="size-5 md:hidden" />
+      {t[entry.label]}
+    </a>
+  );
+
   return (
-    <div className="flex h-dvh flex-col">
+    <div className="app-shell flex flex-col" style={{ height: "var(--app-height, 100dvh)" }}>
       <a
         href="#content"
         className="bg-card rounded-control sr-only z-10 font-semibold focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:px-4 focus:py-2.5"
@@ -90,42 +129,37 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
       >
         {t.skip}
       </a>
-      <header className="on-pine bg-pine text-paper flex flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6">
-        <p className="font-display text-saffron py-2 text-2xl font-semibold" translate="no">
+      <header className="on-pine bg-pine text-paper flex min-h-12 items-center gap-x-6 ps-4 pe-1 md:pe-6">
+        <p className="font-display text-saffron text-2xl font-semibold" translate="no">
           Saffron
         </p>
-        <nav
-          className="order-last flex w-full gap-6 sm:order-none sm:me-auto sm:w-auto"
-          aria-label={t.sections}
-        >
-          {SECTIONS.map((entry) => (
-            <a
-              key={entry.hash}
-              href={entry.hash}
-              aria-current={section === entry.hash ? "page" : undefined}
-              className={`flex min-h-11 items-center border-b-[3px] pt-[3px] text-sm font-semibold whitespace-nowrap ${
+        {/* Wide screens: sections live in the header. Phones use the bar at the bottom. */}
+        <nav className="hidden gap-6 md:flex" aria-label={t.sections}>
+          {SECTIONS.map((entry) =>
+            sectionLink(
+              entry,
+              `flex min-h-11 items-center border-b-[3px] pt-[3px] text-sm font-semibold whitespace-nowrap ${
                 section === entry.hash
                   ? "border-saffron text-paper"
                   : "text-paper/75 hover:text-paper border-transparent"
-              }`}
-            >
-              {t[entry.label]}
-            </a>
-          ))}
+              }`,
+            ),
+          )}
         </nav>
+        {/* The conversation puts its own actions here on phones. */}
+        <div ref={setHeaderSlot} className="ms-auto flex items-center md:hidden" />
         <button
-          className="text-paper/75 hover:text-paper min-h-11 text-sm whitespace-nowrap"
+          className="text-paper/80 hover:text-paper min-h-11 min-w-11 px-2 text-sm font-semibold whitespace-nowrap md:ms-auto md:px-0"
           lang={lang === "ar" ? "en" : "ar"}
+          aria-label={t.switchTo}
           onClick={toggle}
         >
-          {t.switchTo}
+          <span className="md:hidden">{t.switchShort}</span>
+          <span className="hidden md:inline">{t.switchTo}</span>
         </button>
         <button
-          className="text-paper/75 hover:text-paper min-h-11 text-sm whitespace-nowrap"
-          onClick={() => {
-            window.history.replaceState(null, "", window.location.pathname);
-            onSignOut();
-          }}
+          className="text-paper/75 hover:text-paper hidden min-h-11 text-sm whitespace-nowrap md:block"
+          onClick={signOut}
         >
           {t.signOut}
         </button>
@@ -147,6 +181,7 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
             dishActions={dishActions}
             onMemoryChanged={refreshMemory}
             onChangeMemory={changeMemory}
+            headerSlot={section === "#order" ? headerSlot : null}
           />
         </div>
         {section === "#menu" && <MenuView api={api} dishActions={dishActions} memory={memory} />}
@@ -156,6 +191,7 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
               memory={memory}
               onChange={changeMemory}
               onAddAllergy={(allergen) => run(() => api.addAllergy(allergen))}
+              onSignOut={signOut}
             />
           ) : (
             !error && <Loading label={t.reading} />
@@ -184,6 +220,21 @@ export default function Workspace({ api, onSignOut }: { api: Api; onSignOut: () 
           </span>
         </div>
       )}
+
+      {/* Hidden while typing (data-typing, see index.css), so the keyboard has the room. */}
+      <nav
+        className="tab-bar border-line bg-card grid grid-cols-3 border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+        aria-label={t.sections}
+      >
+        {SECTIONS.map((entry) =>
+          sectionLink(
+            entry,
+            `flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold ${
+              section === entry.hash ? "text-pine" : "text-muted"
+            }`,
+          ),
+        )}
+      </nav>
       {comparing && (
         <CompareDialog api={api} items={compared} onClose={() => setComparing(false)} />
       )}

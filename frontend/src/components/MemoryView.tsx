@@ -7,6 +7,7 @@ interface Props {
   memory: Memory;
   onChange: (id: string, action: MemoryAction) => Promise<void>;
   onAddAllergy: (allergen: string) => Promise<void>;
+  onSignOut: () => void;
 }
 
 function AddAllergy({ onAdd }: { onAdd: Props["onAddAllergy"] }) {
@@ -21,7 +22,7 @@ function AddAllergy({ onAdd }: { onAdd: Props["onAddAllergy"] }) {
       }}
     >
       <select
-        className="field w-auto text-sm"
+        className="field w-auto"
         name="allergen"
         aria-label={t.allergenToAdd}
         value={allergen}
@@ -118,13 +119,17 @@ function Row({ preference, onChange }: { preference: Preference; onChange: Props
   );
 }
 
-export default function MemoryView({ memory, onChange, onAddAllergy }: Props) {
-  const { lang, t } = useLanguage();
+export default function MemoryView({ memory, onChange, onAddAllergy, onSignOut }: Props) {
+  const { lang, t, toggle } = useLanguage();
+  // The history is long, so phones start with it folded; wide screens show it beside.
+  const [historyOpen, setHistoryOpen] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(min-width: 64rem)").matches,
+  );
   return (
     <div className="h-full overflow-y-auto overscroll-contain">
       <div className="mx-auto grid max-w-5xl gap-10 px-4 py-5 sm:px-6 lg:grid-cols-[1.4fr_1fr]">
         <section>
-          <h1 className="font-display text-3xl font-semibold">{t.aboutYou}</h1>
+          <h1 className="font-display text-2xl font-semibold sm:text-3xl">{t.aboutYou}</h1>
           <p className="text-muted mt-1 text-sm">{t.private}</p>
           {GROUPS.map((group) => {
             const rows = memory.preferences.filter((p) => group.categories.includes(p.category));
@@ -147,11 +152,28 @@ export default function MemoryView({ memory, onChange, onAddAllergy }: Props) {
         </section>
 
         <section>
-          <h2 className="section-title">{t.changed}</h2>
+          <div className="border-ink flex items-end justify-between gap-3 border-b pb-1.5">
+            <h2 className="font-display text-xl font-semibold">
+              {t.changed}
+              {memory.history.length > 0 && (
+                <span className="text-muted ms-2 text-sm font-normal">({memory.history.length})</span>
+              )}
+            </h2>
+            {memory.history.length > 0 && (
+              <button
+                className="btn-text lg:hidden"
+                aria-expanded={historyOpen}
+                aria-controls="memory-history"
+                onClick={() => setHistoryOpen(!historyOpen)}
+              >
+                {historyOpen ? t.hideHistory : t.showHistory}
+              </button>
+            )}
+          </div>
           {memory.history.length === 0 ? (
             <p className="text-muted pt-2 text-sm">{t.noChanges}</p>
           ) : (
-            <ol className="divide-line divide-y">
+            <ol id="memory-history" className={`divide-line divide-y ${historyOpen ? "" : "hidden lg:block"}`}>
               {memory.history.map((event) => (
                 <li key={event.id} className="py-2.5 text-sm">
                   <p>
@@ -174,6 +196,24 @@ export default function MemoryView({ memory, onChange, onAddAllergy }: Props) {
               ))}
             </ol>
           )}
+        </section>
+
+        {/* On phones the header has no room for these, so they live with the profile. */}
+        <section className="md:hidden">
+          <h2 className="section-title">{t.account}</h2>
+          <div className="divide-line divide-y">
+            <div className="flex min-h-12 items-center justify-between gap-3">
+              <span className="text-sm">{t.language}</span>
+              <button className="btn btn-quiet" lang={lang === "ar" ? "en" : "ar"} onClick={toggle}>
+                {t.switchTo}
+              </button>
+            </div>
+            <div className="flex min-h-12 items-center justify-end">
+              <button className="btn-text" onClick={onSignOut}>
+                {t.signOut}
+              </button>
+            </div>
+          </div>
         </section>
       </div>
     </div>

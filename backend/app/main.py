@@ -70,6 +70,13 @@ def create_app(
     async def security_headers(request, call_next):
         response = await call_next(request)
         response.headers.update(SECURITY_HEADERS)
+        # Built assets have content hashes in their names, so they can be kept for good.
+        # Everything else must be checked again, or an old page would ask for files that a
+        # new deploy has removed.
+        if request.url.path.startswith("/assets/"):
+            response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        else:
+            response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
     app.include_router(router)

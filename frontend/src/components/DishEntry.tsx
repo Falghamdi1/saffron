@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { dishText, label, list, price, spiceName } from "../format";
 import { useLanguage } from "../i18n";
 import type { MenuItem } from "../types";
@@ -28,9 +29,15 @@ function Spice({ level }: { level: number }) {
   );
 }
 
-/** A dish as it would be set on a printed menu: name, leader, price, then the facts. */
-export default function DishEntry({ item, actions, reasons, cautions = [], violations = [] }: Props) {
+/**
+ * A dish as it would be set on a printed menu: name, leader, price, then the facts.
+ * Allergens, warnings and the main reason are always shown; ingredients and further
+ * reasons open on request, which keeps three suggestions within about a screen.
+ */
+export default function DishEntry({ item, actions, reasons = [], cautions = [], violations = [] }: Props) {
   const { lang, t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const panel = useId();
   const text = dishText(item, lang);
   const compared = actions.compared.some((c) => c.id === item.id);
   const favourite = actions.favourites.has(item.id);
@@ -38,16 +45,17 @@ export default function DishEntry({ item, actions, reasons, cautions = [], viola
   const allergens = item.allergen_info_complete
     ? list(item.allergens, lang) || t.noneRecorded
     : t.incompleteAsk;
+  const [mainReason, ...moreReasons] = reasons;
 
   return (
-    <article className="flex min-w-0 flex-1 flex-col gap-1.5">
+    <article className="flex min-w-0 flex-1 flex-col gap-1">
       <header className="flex items-baseline gap-2">
         <h3 className="font-display min-w-0 text-lg leading-snug font-semibold">{text.name}</h3>
         <span aria-hidden="true" className="border-line-strong min-w-4 flex-1 border-b border-dotted" />
         <p className="shrink-0 font-semibold tabular-nums">{price(item.price, lang)}</p>
       </header>
       <p className="text-sm">{text.description}</p>
-      <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px]">
+      <p className="text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px]">
         <Spice level={item.spice_level} />
         {diets.map((diet) => (
           <span key={diet} className="text-herb font-medium capitalize">
@@ -55,24 +63,17 @@ export default function DishEntry({ item, actions, reasons, cautions = [], viola
           </span>
         ))}
       </p>
-      <p className="text-muted text-[13px] leading-relaxed">
-        {text.ingredients.join(lang === "ar" ? "، " : ", ")}
-      </p>
-      {/* Allergens are safety information, so they are set larger and darker than the rest. */}
+      {/* Allergens are safety information, so they are never folded away. */}
       <p className="text-sm">
         <span className="font-semibold">{t.allergens}:</span> {allergens}
         {item.may_contain.length > 0 && `; ${t.mayContain} ${list(item.may_contain, lang)}`}
       </p>
 
-      {reasons && reasons.length > 0 && (
-        <ul dir="auto" className="text-herb mt-0.5 space-y-0.5 text-[13px]" aria-label={t.why}>
-          {reasons.map((reason) => (
-            <li key={reason} className="flex gap-1.5">
-              <Icon name="check" className="mt-0.5 size-3.5" />
-              {reason}
-            </li>
-          ))}
-        </ul>
+      {mainReason && (
+        <p dir="auto" className="text-herb flex gap-1.5 text-[13px]">
+          <Icon name="check" className="mt-0.5 size-3.5" />
+          {mainReason}
+        </p>
       )}
       {[...cautions, ...(violations.length ? [`${t.notForYou} ${violations.join("; ")}`] : [])].map(
         (warning) => (
@@ -83,7 +84,26 @@ export default function DishEntry({ item, actions, reasons, cautions = [], viola
         ),
       )}
 
-      <footer className="mt-auto flex gap-4">
+      {open && (
+        <div id={panel} className="mt-1 space-y-1">
+          <p className="text-muted text-[13px] leading-relaxed">
+            <span className="text-ink font-semibold">{t.ingredients}:</span>{" "}
+            {text.ingredients.join(lang === "ar" ? "، " : ", ")}
+          </p>
+          {moreReasons.length > 0 && (
+            <ul dir="auto" className="text-herb space-y-0.5 text-[13px]" aria-label={t.why}>
+              {moreReasons.map((reason) => (
+                <li key={reason} className="flex gap-1.5">
+                  <Icon name="check" className="mt-0.5 size-3.5" />
+                  {reason}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      <footer className="mt-auto flex flex-wrap gap-x-4">
         <label className="btn-text cursor-pointer">
           <input
             type="checkbox"
@@ -96,7 +116,17 @@ export default function DishEntry({ item, actions, reasons, cautions = [], viola
         </label>
         <button className="btn-text" disabled={favourite} onClick={() => actions.addFavourite(item)}>
           <Icon name="star" filled={favourite} />
-          {favourite ? t.favourite : t.saveFavourite}
+          {favourite ? t.favourite : t.save}
+          <span className="sr-only">: {text.name}</span>
+        </button>
+        <button
+          className="btn-text ms-auto"
+          aria-expanded={open}
+          aria-controls={panel}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? t.lessDetail : t.moreDetail}
+          <Icon name="chevron" className={open ? "rotate-180" : ""} />
           <span className="sr-only">: {text.name}</span>
         </button>
       </footer>

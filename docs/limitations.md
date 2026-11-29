@@ -40,7 +40,9 @@ This is a take-home submission, not a production system.
 - Group dining is only partly modelled. Another person's allergy is a hard filter for the
   rest of that chat and can only be lifted by starting a new one. Their diet and tastes are
   not tracked.
-- Reloading the page opens a new chat; earlier ones are in the history list.
+- Reloading reopens the current conversation in that tab; a new tab starts a new one.
+- Phone layouts were checked in an emulated browser only. The on-screen keyboard was
+  simulated by shrinking the viewport, not opened on a real device.
 
 ## Engineering and security
 

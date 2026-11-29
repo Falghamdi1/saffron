@@ -11,7 +11,7 @@ interface Props {
 }
 
 export default function CompareDialog({ api, items, onClose }: Props) {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [violations, setViolations] = useState<string[][]>();
   const [unchecked, setUnchecked] = useState(false);
@@ -19,12 +19,12 @@ export default function CompareDialog({ api, items, onClose }: Props) {
   // Ask the server, so suitability reflects the diner's current requirements.
   useEffect(() => {
     api
-      .menu()
+      .menu(lang)
       .then((menu) =>
         setViolations(items.map((item) => menu.find((e) => e.id === item.id)?.violations ?? [])),
       )
       .catch(() => setUnchecked(true));
-  }, [api, items]);
+  }, [api, items, lang]);
 
   useEffect(() => {
     dialog.current?.showModal();
