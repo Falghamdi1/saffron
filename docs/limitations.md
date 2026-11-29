@@ -28,6 +28,9 @@ This is a take-home submission, not a production system.
   - the Arabic wording and menu text have not been reviewed by a second reader;
   - history reasons and some server error messages are shown in English or generically.
 - Without Gemini, only common wordings of a diet or spice change are recognised.
+- With Gemini, "I don't like chicken anymore" is read inconsistently: in 2 of 7 local tries it
+  only removed the liking, so chicken was not marked as disliked and could still be
+  suggested. "I don't like chicken" was saved as a dislike in the tries made.
 - The model sees one message at a time, so "yes", "that one" or "the second" are not
   understood. Confirmations use buttons.
 - Replies are templated.

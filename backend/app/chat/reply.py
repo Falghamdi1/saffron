@@ -52,8 +52,10 @@ def recommendations(
         return " ".join(parts)
     names = join([dish_name(i, lang) for i in items], lang)
     parts.append(say(lang, "here_one" if len(items) == 1 else "here_many", names=names))
-    if excluded:
-        count = len(excluded)
+    # A dish that is only sold out breaks nothing the diner asked for, so it is not counted.
+    sold_out = [say(lang, "v_unavailable")]
+    count = sum(1 for dish in excluded if dish.reasons != sold_out)
+    if count:
         key = "left_out_one" if count == 1 else "left_out_many"
         parts.append(say(lang, key, count=count))
     return " ".join(parts)

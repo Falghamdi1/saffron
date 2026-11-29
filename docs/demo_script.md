@@ -54,7 +54,7 @@ Sign out, sign in again as Diner A, press **New conversation**.
 
 | Type | Point out |
 | --- | --- |
-| `Actually, I don't like chicken anymore.` | Updated, not duplicated; chicken disappears |
+| `Actually, I don't like chicken.` | Updated, not duplicated; chicken dishes are no longer suggested. Do not add "anymore": the model sometimes only forgets the liking |
 | `I'm not allergic to nuts anymore.` | It keeps both nut allergies and asks. Press **Keep it** on each |
 | `I think I might be vegetarian.` | Asked, not assumed |
 

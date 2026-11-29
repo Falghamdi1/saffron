@@ -4,6 +4,8 @@ import itertools
 
 import pytest
 
+from app.chat.reply import recommendations
+from app.i18n import say
 from app.recommendation.dishes import mentioned
 from app.recommendation.engine import Profile, recommend
 from app.vocabulary import ALLERGENS, CATEGORIES, CUISINES, DIETS
@@ -80,6 +82,26 @@ def test_unavailable_dish_is_never_recommended(menu):
     result = recommend(menu, Profile(category="dessert"), limit=100)
     assert "pistachio-ice-cream" not in ids(result)
     assert any(e.item_id == "pistachio-ice-cream" for e in result.excluded)
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_sold_out_dishes_are_not_counted_as_breaking_requirements(menu, lang):
+    def reply_for(profile):
+        result = recommend(menu, profile)
+        items = [r.item for r in result.recommendations]
+        return recommendations(items, result.excluded, [], False, lang), result.excluded
+
+    nothing_asked, excluded = reply_for(Profile(category="dessert", language=lang))
+    assert [e.item_id for e in excluded] == ["pistachio-ice-cream"]
+    assert say(lang, "left_out_one") not in nothing_asked
+
+    allergic, excluded = reply_for(
+        Profile(category="dessert", allergies=frozenset({"gluten"}), language=lang)
+    )
+    breaking = sum(1 for e in excluded if e.reasons != [say(lang, "v_unavailable")])
+    assert 0 < breaking < len(excluded)
+    key = "left_out_one" if breaking == 1 else "left_out_many"
+    assert say(lang, key, count=breaking) in allergic
 
 
 def test_incomplete_allergen_data_is_excluded_for_allergic_users_only(menu):
