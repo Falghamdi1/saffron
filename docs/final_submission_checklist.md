@@ -15,10 +15,12 @@ to files under `backend/`.
 with rules. With Gemini the last complete run passed 29 of 30, the failure being a memory
 error on the test machine; the rerun was cut short by the daily quota. 
 
-**Deployment state:** commit `5de24ae` is deployed: CI reported success, the live site serves
-the matching build, and cache headers are as intended. The live check of the order flow in
-English and Arabic, run by the project owner, passed on this version on 2026-11-29. The
-two-account memory and isolation check last passed on `a20aca8` on 2026-11-28.
+**Deployment state:** commit `96986bb` is the last change to the application; later commits
+change documents only. CI and Render reported success. The project owner's recorded
+demonstration on 2026-11-29 ran on this version on the live site: learning preferences,
+recommendations, comparison, correction, a new conversation and the preferences history. The
+order flow in English and Arabic was last checked on `5de24ae`, and the two-account memory and
+isolation check last passed on `a20aca8` on 2026-11-28.
 
 ## Part 1: baseline
 
@@ -59,26 +61,26 @@ two-account memory and isolation check last passed on `a20aca8` on 2026-11-28.
 
 | Requirement | Evidence | Status |
 | --- | --- | --- |
-| 6.1 Working URL, accessible to reviewers | URL in the [README](../README.md) | Verified: live check on `a20aca8` |
+| 6.1 Working URL, accessible to reviewers | URL in the [README](../README.md) | Verified: health and page checked on 2026-11-29; two-account check last run on `a20aca8` |
 | 6.1 Supports testing the baseline and the deep dive | "Try it" table in the README | Partially verified: the live check covers memory and isolation, not every example |
 | 6.1 Remains available during evaluation | keep-alive workflow | Partially verified: the scheduled ping succeeds, but GitHub ran it only twice in about eight hours, so the free server still sleeps |
-| 6.1 Test instructions or credentials | self-service sign-up described in the README | Partially verified: sign-up was last used before these changes |
+| 6.1 Test instructions or credentials | self-service sign-up described in the README | Partially verified: the recorded demonstration starts from a new account; the sign-up step itself is not shown |
 | 6.2 Repository | <https://github.com/Falghamdi1/saffron> (public) | Verified |
 | 6.2 README: run locally, architecture, decisions, setup, limitations | [README](../README.md) | Verified: steps followed in a clean copy of the files |
 | 6.2 No keys or credentials committed | history searched for the values in `.env` | Verified |
-| 6.3 Video, 8 to 12 minutes | script in [demo_script.md](demo_script.md) | Not implemented |
-| 6.4 Google Drive folder with URL, repository, video and access notes | — | Not implemented |
+| 6.3 Video, 8 to 12 minutes | 11:17 recording, edited to remove pauses and typing; supplied in the submission folder | Verified: duration measured; approved by the project owner |
+| 6.4 Google Drive folder with URL, repository, video and access notes | folder assembled locally | Partially verified: not yet uploaded or shared |
 | 6.4 Links and permissions checked before submitting | — | Not verified |
 
 ## Video coverage required by 6.3
 
-| Topic | In the script | Status |
+| Topic | In the video | Status |
 | --- | --- | --- |
-| Baseline: recommendations, memory across conversations, personalisation, updating preferences | 0:40 to 5:30 | Not implemented (not recorded) |
-| Chosen challenge: what and why | 6:20 | Not implemented (not recorded) |
-| Technical deep dive | 6:20 to 8:20 | Not implemented (not recorded) |
-| Scope and trade-offs, alternatives, what next | 9:20 | Not implemented (not recorded) |
-| Results and validation | 8:20 | Not implemented (not recorded) |
+| Baseline: recommendations, memory across conversations, personalisation, updating preferences | 5:35 to 10:36 | Verified |
+| Chosen challenge: what and why | 2:21 to 3:58 | Verified |
+| Technical deep dive | 0:54 to 3:58 | Verified |
+| Scope and trade-offs, alternatives, what next | 2:21 to 5:35 and 10:36 to the end | Verified |
+| Results and validation | 3:58 to 5:35 | Verified |
 
 ## Arabic support (additional brief)
 
@@ -125,7 +127,7 @@ two-account memory and isolation check last passed on `a20aca8` on 2026-11-28.
 4. Check the site on a real phone.
 5. Point an uptime monitor at `/api/health` every 10 minutes, because GitHub's schedule is
    too irregular to keep the server awake, or open the site shortly before a review.
-6. Record the video and upload it to the Drive folder with the URL, repository link and
-   access notes.
+6. Upload the prepared folder (video, URL, repository link, access notes and documents) to
+   Google Drive and share it as HR instructs.
 7. Open every link from a signed-out browser.
 8. Confirm the deadline in HR's message.

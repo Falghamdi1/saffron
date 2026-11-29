@@ -9,7 +9,7 @@ shows the diner everything it remembers and how that changed.
 | | |
 | --- | --- |
 | Live application | <https://saffron-ai-zrnt.onrender.com> |
-| Video walkthrough | _To be recorded._ |
+| Video walkthrough | Recorded (11 minutes); supplied in the submission folder, not in this repository |
 
 To try the live application, create an account with an email and a password of at least 8
 characters; no confirmation email is sent. A second account in a private window shows that
