@@ -15,6 +15,20 @@ jobs:
     if: vars.APP_URL != ''
     runs-on: ubuntu-latest
     steps:
-      - run: curl --fail --silent --show-error --max-time 90 "$APP_URL/api/health"
+      # A sleeping free instance can answer with an error while it wakes, so try three
+      # times. Each failed attempt is reported as an annotation, readable without the log.
+      - run: |
+          for attempt in 1 2 3; do
+            rm -f body.txt
+            code=$(curl --silent --show-error --max-time 90 -o body.txt -w '%{http_code}' \
+              "$APP_URL/api/health") || true
+            if [ "$code" = "200" ]; then
+              echo "Healthy on attempt $attempt: $(cat body.txt)"
+              exit 0
+            fi
+            echo "::warning title=Attempt $attempt::HTTP ${code:-none} $(head -c 200 body.txt 2>/dev/null | tr -d '\r\n')"
+            sleep 30
+          done
+          exit 1
         env:
           APP_URL: ${{ vars.APP_URL }}
